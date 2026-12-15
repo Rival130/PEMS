@@ -1,0 +1,45 @@
+{% extends 'core/base.html' %}
+{% block title %}Materia Prima{% endblock %}
+{% block page_title %}Kompra Materia Prima (Copra){% endblock %}
+{% block breadcrumb %}Sistema Copra / Materia Prima{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'materiaprima_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Foun</a>
+{% endblock %}
+{% block content %}
+{% if total %}
+<div class="total-bar mb-3">
+  <div class="label">💰 Total Kustu Materia Prima</div>
+  <div class="value">${{ total|floatformat:2 }}</div>
+</div>
+{% endif %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-box-seam me-2 text-success"></i>Lista Kompra Copra ({{ items|length }})</h5>
+    <a href="{% url 'materiaprima_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Rejista Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Fornesador</th><th>Armazen</th><th>Data Kompra</th><th>Kuantidade (kg)</th><th>Presu/kg</th><th>Total Kustu</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td><strong>{{ item.fornesador.naran }}</strong></td>
+      <td>{{ item.armazen.naran_armazen }}</td>
+      <td>{{ item.data_kompra }}</td>
+      <td>{{ item.kuantidade }}</td>
+      <td class="money">${{ item.presu_perkilo }}</td>
+      <td class="money">${{ item.total_kustu|floatformat:2 }}</td>
+      <td>
+        <a href="{% url 'materiaprima_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'materiaprima_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-box-seam"></i><p>Seidauk iha kompra rejistadu</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+{% block title %}Relatorio Kustu - Detalhe{% endblock %}
+{% block page_title %}Relatorio Kustu{% endblock %}
+{% block breadcrumb %}Sistema Copra / Relatorio / Detalhe{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="table-card p-4">
+      <h5 class="fw-bold mb-1" style="color:var(--green-deep);">
+        <i class="bi bi-calendar-range me-2"></i>Periodu: {{ obj.data_inicio }} — {{ obj.data_fim }}
+      </h5>
+      {% if obj.nota %}<p class="text-muted" style="font-size:13px;">{{ obj.nota }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="icon icon-green"><i class="bi bi-box-seam-fill"></i></div>
+      <div class="value" style="font-size:22px">${{ mp|floatformat:2 }}</div>
+      <div class="label">Total Materia Prima</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="icon icon-red"><i class="bi bi-cash-stack"></i></div>
+      <div class="value" style="font-size:22px">${{ op|floatformat:2 }}</div>
+      <div class="label">Total Operasional</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="icon icon-gold"><i class="bi bi-send-fill"></i></div>
+      <div class="value" style="font-size:22px">${{ exp|floatformat:2 }}</div>
+      <div class="label">Total Gastu Exportasaun</div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="total-bar">
+      <div>
+        <div class="label">💰 TOTAL GASTU GERAL</div>
+        <div style="font-size:12px; opacity:0.6;">Inklui hotu: materia prima + operasional + exportasaun</div>
+      </div>
+      <div class="value">${{ total|floatformat:2 }}</div>
+    </div>
+  </div>
+</div>
+<a href="{% url 'relatorio_list' %}" class="btn btn-outline-secondary btn-sm">
+  <i class="bi bi-arrow-left me-1"></i>Fila Fali
+</a>
+{% endblock %}

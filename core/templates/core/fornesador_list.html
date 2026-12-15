@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+{% block title %}Fornesador Sira{% endblock %}
+{% block page_title %}Fornesador Sira{% endblock %}
+{% block breadcrumb %}Sistema Copra / Fornesador{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'fornesador_create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Foun
+  </a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-people-fill me-2 text-success"></i>Lista Fornesador ({{ items|length }})</h5>
+    <a href="{% url 'fornesador_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Rejista Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Naran</th><th>Lokal</th><th>Kontaktu</th><th>Data Rejistrasaun</th><th>Total Kompra</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td><strong>{{ item.naran }}</strong></td>
+      <td>{{ item.lokal }}</td>
+      <td>{{ item.kontaktu }}</td>
+      <td>{{ item.data_registu }}</td>
+      <td class="money">${{ item.total_kompra|floatformat:2 }}</td>
+      <td>
+        <a href="{% url 'fornesador_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'fornesador_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-people"></i><p>Seidauk iha fornesador rejistadu</p></div>
+  {% endif %}
+</div>
+{% endblock %}

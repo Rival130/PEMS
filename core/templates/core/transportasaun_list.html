@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+{% block title %}Transportasaun{% endblock %}
+{% block page_title %}Transportasaun Sira{% endblock %}
+{% block breadcrumb %}Sistema Copra / Transportasaun{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'transportasaun_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Foun</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-truck me-2"></i>Lista Transportasaun ({{ items|length }})</h5>
+    <a href="{% url 'transportasaun_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Rejista Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Tipo</th><th>Deskrisaun</th><th>Kustu</th><th>Data</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td>
+        <span class="badge badge-{{ item.tipo_transporte }} px-2 py-1 rounded">
+          {% if item.tipo_transporte == 'terrestre' %}🚛{% elif item.tipo_transporte == 'maritimo' %}🚢{% else %}✈️{% endif %}
+          {{ item.get_tipo_transporte_display }}
+        </span>
+      </td>
+      <td>{{ item.descricao }}</td>
+      <td class="money">${{ item.kustu|floatformat:2 }}</td>
+      <td>{{ item.data }}</td>
+      <td>
+        <a href="{% url 'transportasaun_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'transportasaun_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-truck"></i><p>Seidauk iha transportasaun rejistadu</p></div>
+  {% endif %}
+</div>
+{% endblock %}

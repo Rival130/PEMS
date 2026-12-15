@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Container{% endblock %}
+{% block page_title %}Container Sira{% endblock %}
+{% block breadcrumb %}Sistema Copra / Container{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'container_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Foun</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-box2 me-2 text-info"></i>Lista Container ({{ items|length }})</h5>
+    <a href="{% url 'container_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Rejista Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Nu Container</th><th>Kapasidade (kg)</th><th>Kustu</th><th>Data</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td><strong>{{ item.numero_container }}</strong></td>
+      <td>{{ item.kapasidade|floatformat:0 }} kg</td>
+      <td class="money">${{ item.kustu|floatformat:2 }}</td>
+      <td>{{ item.data }}</td>
+      <td>
+        <a href="{% url 'container_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'container_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-box2"></i><p>Seidauk iha container rejistadu</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% block title %}Relatorio Kustu{% endblock %}
+{% block page_title %}Relatorio Kustu Sira{% endblock %}
+{% block breadcrumb %}Sistema Copra / Relatorio{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'relatorio_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Foun</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-bar-chart-line me-2"></i>Lista Relatorio ({{ items|length }})</h5>
+    <a href="{% url 'relatorio_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Kria Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>Periodu</th><th>Materia Prima</th><th>Operasional</th><th>Exportasaun</th><th>Total Geral</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.data_inicio }} → {{ item.data_fim }}</td>
+      <td class="money">${{ item.total_materia_prima|floatformat:2 }}</td>
+      <td class="money">${{ item.total_operasional|floatformat:2 }}</td>
+      <td class="money">${{ item.total_exportasaun|floatformat:2 }}</td>
+      <td><strong class="money">${{ item.total_geral|floatformat:2 }}</strong></td>
+      <td>
+        <a href="{% url 'relatorio_detail' item.pk %}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+        <a href="{% url 'relatorio_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-bar-chart-line"></i><p>Seidauk iha relatorio kria</p></div>
+  {% endif %}
+</div>
+{% endblock %}

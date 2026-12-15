@@ -1,0 +1,81 @@
+{% extends 'core/base.html' %}
+{% block title %}Detalhe Exportasaun{% endblock %}
+{% block page_title %}Detalhe Exportasaun{% endblock %}
+{% block breadcrumb %}Sistema Copra / Exportasaun / Detalhe{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="table-card p-4">
+      <h5 class="fw-bold mb-3" style="color: var(--green-deep);">
+        <i class="bi bi-send-fill me-2 text-warning"></i>Informasaun Exportasaun
+      </h5>
+      <table class="table table-borderless" style="font-size:14px;">
+        <tr><td class="text-muted">ID</td><td><strong>#{{ obj.id }}</strong></td></tr>
+        <tr><td class="text-muted">Destinasaun</td><td><strong>{{ obj.destinasaun }}</strong></td></tr>
+        <tr><td class="text-muted">Data Exportasaun</td><td>{{ obj.data_export }}</td></tr>
+        <tr><td class="text-muted">Total Volume</td><td>{{ obj.total_volume|floatformat:0 }} kg</td></tr>
+        <tr><td class="text-muted">Total Gastu</td><td class="money">${{ obj.total_gastu_export|floatformat:2 }}</td></tr>
+      </table>
+      <div class="d-flex gap-2 mt-2">
+        <a href="{% url 'exportasaun_detail_add' obj.pk %}" class="btn btn-sm btn-outline-primary">
+          <i class="bi bi-plus me-1"></i>Adisiona Container/Transporte
+        </a>
+        <a href="{% url 'gastu_exportasaun_create' obj.pk %}" class="btn btn-sm btn-outline-warning">
+          <i class="bi bi-cash me-1"></i>{% if gastu %}Edita{% else %}Adisiona{% endif %} Gastu
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {% if gastu %}
+  <div class="col-md-6">
+    <div class="table-card p-4">
+      <h5 class="fw-bold mb-3" style="color: var(--green-deep);">
+        <i class="bi bi-receipt me-2 text-danger"></i>Gastu Exportasaun
+      </h5>
+      <table class="table table-borderless" style="font-size:14px;">
+        <tr><td class="text-muted">Lisensa Export</td><td>{{ gastu.lisensa_export|default:"-" }}</td></tr>
+        <tr><td class="text-muted">Kustu Lisensa</td><td class="money">${{ gastu.kustu_lisensa|floatformat:2 }}</td></tr>
+        <tr><td class="text-muted">Dokumentus</td><td class="money">${{ gastu.dokumentos|floatformat:2 }}</td></tr>
+        <tr><td class="text-muted">Taxa Alfandega</td><td class="money">${{ gastu.taxa_alfandega|floatformat:2 }}</td></tr>
+        <tr><td class="text-muted">Inspeksaun Kualidade</td><td class="money">${{ gastu.inspeksaun_qualidade|floatformat:2 }}</td></tr>
+        <tr><th>TOTAL</th><th class="money">${{ gastu.total_export|floatformat:2 }}</th></tr>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="col-12">
+    <div class="table-card">
+      <div class="table-header">
+        <h5><i class="bi bi-box2 me-2 text-info"></i>Container & Transporte</h5>
+      </div>
+      {% if detalhes %}
+      <table class="table table-hover">
+        <thead><tr><th>#</th><th>Container</th><th>Kapasidade</th><th>Transportasaun</th><th>Kustu Transporte</th></tr></thead>
+        <tbody>
+        {% for d in detalhes %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td><strong>{{ d.container.numero_container }}</strong></td>
+          <td>{{ d.container.kapasidade|floatformat:0 }} kg</td>
+          <td>{{ d.transportasaun.get_tipo_transporte_display }}</td>
+          <td class="money">${{ d.transportasaun.kustu|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-box2"></i><p>Seidauk iha container/transporte liga</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-3">
+  <a href="{% url 'exportasaun_list' %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-1"></i>Fila Fali
+  </a>
+</div>
+{% endblock %}

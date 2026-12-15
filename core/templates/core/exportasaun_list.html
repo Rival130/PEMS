@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block title %}Exportasaun{% endblock %}
+{% block page_title %}Exportasaun Sira{% endblock %}
+{% block breadcrumb %}Sistema Copra / Exportasaun{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'exportasaun_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Foun</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-send-fill me-2 text-warning"></i>Lista Exportasaun ({{ items|length }})</h5>
+    <a href="{% url 'exportasaun_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Rejista Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Destinasaun</th><th>Data Exportasaun</th><th>Total Volume</th><th>Total Gastu</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td><strong>{{ item.destinasaun }}</strong></td>
+      <td>{{ item.data_export }}</td>
+      <td>{{ item.total_volume|floatformat:0 }} kg</td>
+      <td class="money">${{ item.total_gastu_export|floatformat:2 }}</td>
+      <td>
+        <a href="{% url 'exportasaun_detail' item.pk %}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+        <a href="{% url 'exportasaun_edit' item.pk %}" class="btn btn-sm btn-outline-primary ms-1"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'exportasaun_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-send"></i><p>Seidauk iha exportasaun rejistadu</p></div>
+  {% endif %}
+</div>
+{% endblock %}

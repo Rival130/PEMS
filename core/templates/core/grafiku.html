@@ -1,0 +1,435 @@
+{% extends 'core/base.html' %}
+{% block title %}Grafiku Kustu & Rendimentu{% endblock %}
+{% block page_title %}Grafiku Kustu & Rendimentu{% endblock %}
+{% block breadcrumb %}Sistema Copra / Grafiku{% endblock %}
+
+{% block content %}
+
+<!-- SUMMARY KPI CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-6">
+    <div class="stat-card text-center">
+      <div class="icon icon-green mx-auto"><i class="bi bi-cash-coin"></i></div>
+      <div class="value" style="font-size:16px">${{ total_income|floatformat:0 }}</div>
+      <div class="label">Total Income</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="stat-card text-center">
+      <div class="icon icon-red mx-auto"><i class="bi bi-arrow-down-circle"></i></div>
+      <div class="value" style="font-size:16px">${{ total_kustu|floatformat:0 }}</div>
+      <div class="label">Total Kustu</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="stat-card text-center">
+      <div class="icon icon-blue mx-auto"><i class="bi bi-box-seam"></i></div>
+      <div class="value" style="font-size:16px">${{ total_mp|floatformat:0 }}</div>
+      <div class="label">Materia Prima</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="stat-card text-center">
+      <div class="icon icon-purple mx-auto"><i class="bi bi-people"></i></div>
+      <div class="value" style="font-size:16px">${{ total_op|floatformat:0 }}</div>
+      <div class="label">Operasional</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="stat-card text-center">
+      <div class="icon icon-gold mx-auto"><i class="bi bi-send"></i></div>
+      <div class="value" style="font-size:16px">${{ total_exp_gastu|floatformat:0 }}</div>
+      <div class="label">Gastu Export</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="stat-card text-center" id="profit-kpi-card">
+      <div class="icon mx-auto" id="profit-icon"><i class="bi bi-graph-up-arrow"></i></div>
+      <div class="value" style="font-size:16px" id="profit-kpi">${{ total_profit|floatformat:0 }}</div>
+      <div class="label">Profit / Lukru</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHART 1: Monthly Overview (stacked income vs cost breakdown) -->
+<div class="table-card mb-4" style="border-radius:14px;">
+  <div class="table-header">
+    <h5><i class="bi bi-bar-chart-line me-2" style="color:var(--green-mid)"></i>
+      Rendimentu, Kustu & Profit — Por Fulan
+    </h5>
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-outline-primary" onclick="toggleChart('overview','bar')">Bar</button>
+      <button class="btn btn-sm btn-outline-primary" onclick="toggleChart('overview','line')">Line</button>
+    </div>
+  </div>
+  <div style="padding:20px 24px;">
+    <canvas id="chartOverview" height="90"></canvas>
+  </div>
+</div>
+
+<!-- CHART 2: Cost Breakdown Stacked -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="table-card" style="border-radius:14px; height:100%">
+      <div class="table-header">
+        <h5><i class="bi bi-layers me-2 text-danger"></i>Breakdown Kustu — Por Fulan (Stacked)</h5>
+      </div>
+      <div style="padding:20px 24px;">
+        <canvas id="chartCostBreakdown" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="table-card" style="border-radius:14px; height:100%">
+      <div class="table-header">
+        <h5><i class="bi bi-pie-chart me-2" style="color:var(--gold)"></i>Proporsaun Kustu Total</h5>
+      </div>
+      <div style="padding:20px 24px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="chartPie" style="max-height:220px; max-width:300px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHART 3: Profit per Month bar -->
+<div class="table-card mb-4" style="border-radius:14px;">
+  <div class="table-header">
+    <h5><i class="bi bi-graph-up me-2 text-success"></i>Profit / Lukru — Por Fulan</h5>
+    <span class="badge" id="profit-trend-badge" style="font-size:11px; padding:5px 10px; border-radius:20px;"></span>
+  </div>
+  <div style="padding:20px 24px;">
+    <canvas id="chartProfit" height="80"></canvas>
+  </div>
+</div>
+
+<!-- CHART 4: Per MateriaPrima -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="table-card" style="border-radius:14px;">
+      <div class="table-header">
+        <h5><i class="bi bi-box-seam me-2 text-primary"></i>Kustu Por Rekorde Materia Prima</h5>
+      </div>
+      <div style="padding:20px 24px;">
+        <canvas id="chartMpKustu" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="table-card" style="border-radius:14px;">
+      <div class="table-header">
+        <h5><i class="bi bi-rulers me-2 text-info"></i>Kuantidade (kg) Por Rekorde</h5>
+      </div>
+      <div style="padding:20px 24px;">
+        <canvas id="chartMpKuantidade" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA TABLE -->
+<div class="table-card mb-4" style="border-radius:14px;">
+  <div class="table-header">
+    <h5><i class="bi bi-table me-2"></i>Tabela Rezumu Por Fulan</h5>
+  </div>
+  <table class="table table-hover" id="monthly-table">
+    <thead>
+      <tr>
+        <th>Fulan</th>
+        <th>Income ($)</th>
+        <th>Materia Prima ($)</th>
+        <th>Operasional ($)</th>
+        <th>Gastu Export ($)</th>
+        <th>Total Kustu ($)</th>
+        <th>Profit ($)</th>
+        <th>Margem</th>
+      </tr>
+    </thead>
+    <tbody id="monthly-tbody">
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const labels       = {{ labels|safe }};
+const dataMp       = {{ data_mp|safe }};
+const dataOp       = {{ data_op|safe }};
+const dataExpGastu = {{ data_exp_gastu|safe }};
+const dataIncome   = {{ data_income|safe }};
+const dataTotalK   = {{ data_total_kustu|safe }};
+const dataProfit   = {{ data_profit|safe }};
+const mpItems      = {{ mp_items|safe }};
+
+// Profit card color
+const totalProfit = dataProfit.reduce((a,b)=>a+b,0);
+const profitCard = document.getElementById('profit-kpi-card');
+const profitIcon = document.getElementById('profit-icon');
+if (totalProfit >= 0) {
+  profitIcon.style.background = '#e8f5ee'; profitIcon.style.color = '#156734';
+} else {
+  profitIcon.style.background = '#fde8e8'; profitIcon.style.color = '#d94444';
+}
+
+// Profit trend badge
+const badge = document.getElementById('profit-trend-badge');
+const lastProfit = dataProfit[dataProfit.length - 1] || 0;
+const prevProfit = dataProfit[dataProfit.length - 2] || 0;
+if (lastProfit > prevProfit) {
+  badge.textContent = '↑ Sae ' + (lastProfit - prevProfit).toFixed(0);
+  badge.style.background = '#e8f5ee'; badge.style.color = '#156734';
+} else if (lastProfit < prevProfit) {
+  badge.textContent = '↓ Monu ' + Math.abs(lastProfit - prevProfit).toFixed(0);
+  badge.style.background = '#fde8e8'; badge.style.color = '#d94444';
+} else {
+  badge.textContent = '— Estavel'; badge.style.background = '#f0f4f1'; badge.style.color = '#6b8a72';
+}
+
+// ── CHART 1: Overview ──────────────────────────────────────────
+const ctxOv = document.getElementById('chartOverview').getContext('2d');
+let chartOverview = new Chart(ctxOv, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Income / Rendimentu',
+        data: dataIncome,
+        backgroundColor: 'rgba(45,158,95,0.85)',
+        borderColor: '#2d9e5f',
+        borderWidth: 1.5,
+        borderRadius: 5,
+      },
+      {
+        label: 'Total Kustu',
+        data: dataTotalK,
+        backgroundColor: 'rgba(217, 68, 68, 0.75)',
+        borderColor: '#d94444',
+        borderWidth: 1.5,
+        borderRadius: 5,
+      },
+      {
+        label: 'Profit / Lukru',
+        data: dataProfit,
+        type: 'line',
+        borderColor: '#c9a227',
+        backgroundColor: 'rgba(201,162,39,0.1)',
+        pointBackgroundColor: '#c9a227',
+        pointRadius: 5,
+        borderWidth: 2.5,
+        tension: 0.35,
+        fill: true,
+        yAxisID: 'y',
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top', labels: { font: { family: 'Sora', size: 12 }, padding: 16 } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString('en',{minimumFractionDigits:2})}`,
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: true, ticks: { callback: v => '$' + v.toLocaleString() } }
+    }
+  }
+});
+
+function toggleChart(name, type) {
+  if (name === 'overview') {
+    chartOverview.config.type = type === 'line' ? 'line' : 'bar';
+    chartOverview.config.data.datasets[0].type = type;
+    chartOverview.config.data.datasets[1].type = type;
+    chartOverview.update();
+  }
+}
+
+// ── CHART 2: Cost Breakdown Stacked ────────────────────────────
+const ctxCB = document.getElementById('chartCostBreakdown').getContext('2d');
+new Chart(ctxCB, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      { label: 'Materia Prima', data: dataMp, backgroundColor: 'rgba(59,120,231,0.8)', borderRadius: 4 },
+      { label: 'Operasional', data: dataOp, backgroundColor: 'rgba(122,68,217,0.75)', borderRadius: 4 },
+      { label: 'Gastu Exportasaun', data: dataExpGastu, backgroundColor: 'rgba(201,162,39,0.85)', borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top', labels: { font: { family:'Sora', size:11 }, padding:12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString()}` } }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, beginAtZero: true, ticks: { callback: v => '$' + v.toLocaleString() } }
+    }
+  }
+});
+
+// ── CHART 3: Pie ────────────────────────────────────────────────
+const ctxPie = document.getElementById('chartPie').getContext('2d');
+const totMp  = dataMp.reduce((a,b)=>a+b,0);
+const totOp  = dataOp.reduce((a,b)=>a+b,0);
+const totExp = dataExpGastu.reduce((a,b)=>a+b,0);
+new Chart(ctxPie, {
+  type: 'doughnut',
+  data: {
+    labels: ['Materia Prima', 'Operasional', 'Gastu Export'],
+    datasets: [{
+      data: [totMp, totOp, totExp],
+      backgroundColor: ['rgba(59,120,231,0.85)', 'rgba(122,68,217,0.8)', 'rgba(201,162,39,0.9)'],
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { family:'Sora', size:11 }, padding:10 } },
+      tooltip: { callbacks: {
+        label: ctx => {
+          const tot = ctx.dataset.data.reduce((a,b)=>a+b,0);
+          const pct = ((ctx.parsed / tot) * 100).toFixed(1);
+          return ` $${ctx.parsed.toLocaleString()} (${pct}%)`;
+        }
+      }}
+    }
+  }
+});
+
+// ── CHART 4: Profit per month ───────────────────────────────────
+const ctxPr = document.getElementById('chartProfit').getContext('2d');
+new Chart(ctxPr, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Profit / Lukru ($)',
+      data: dataProfit,
+      backgroundColor: dataProfit.map(v => v >= 0 ? 'rgba(45,158,95,0.85)' : 'rgba(217,68,68,0.8)'),
+      borderColor: dataProfit.map(v => v >= 0 ? '#156734' : '#d94444'),
+      borderWidth: 1.5,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const v = ctx.parsed.y;
+            return ` ${v >= 0 ? '📈 Profit' : '📉 Prejuizu'}: $${v.toLocaleString()}`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false } },
+      y: { beginAtZero: false, ticks: { callback: v => '$' + v.toLocaleString() },
+           grid: { color: ctx => ctx.tick.value === 0 ? 'rgba(217,68,68,0.4)' : 'rgba(0,0,0,0.06)' } }
+    }
+  }
+});
+
+// ── CHART 5+6: Per MateriaPrima ─────────────────────────────────
+const mpColors = ['#3b78e7','#2d9e5f','#c9a227','#7a44d9','#d94444','#2a8a8a','#e07b39','#5c8a2d','#6b3fa0','#c44569'];
+const mpLabels = mpItems.map(m => m.label);
+const mpKustu  = mpItems.map(m => m.kustu);
+const mpKuant  = mpItems.map(m => m.kuantidade);
+
+const ctxMpK = document.getElementById('chartMpKustu').getContext('2d');
+new Chart(ctxMpK, {
+  type: 'bar',
+  data: {
+    labels: mpLabels,
+    datasets: [{
+      label: 'Total Kustu ($)',
+      data: mpKustu,
+      backgroundColor: mpColors.slice(0, mpLabels.length).map(c => c + 'cc'),
+      borderColor: mpColors.slice(0, mpLabels.length),
+      borderWidth: 1.5,
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` $${ctx.parsed.x.toLocaleString()}` } }
+    },
+    scales: {
+      x: { beginAtZero: true, ticks: { callback: v => '$' + v } },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+const ctxMpQ = document.getElementById('chartMpKuantidade').getContext('2d');
+new Chart(ctxMpQ, {
+  type: 'bar',
+  data: {
+    labels: mpLabels,
+    datasets: [{
+      label: 'Kuantidade (kg)',
+      data: mpKuant,
+      backgroundColor: mpColors.slice(0, mpLabels.length).map(c => c + 'aa'),
+      borderColor: mpColors.slice(0, mpLabels.length),
+      borderWidth: 1.5,
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x.toLocaleString()} kg` } }
+    },
+    scales: {
+      x: { beginAtZero: true, ticks: { callback: v => v.toLocaleString() + ' kg' } },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// ── Monthly Table ──────────────────────────────────────────────
+const tbody = document.getElementById('monthly-tbody');
+labels.forEach((lbl, i) => {
+  const inc = dataIncome[i];
+  const kus = dataTotalK[i];
+  const prf = dataProfit[i];
+  const margem = inc > 0 ? ((prf / inc) * 100).toFixed(1) + '%' : '-';
+  const profColor = prf >= 0 ? '#156734' : '#d94444';
+  const margemColor = prf >= 0 ? '#e8f5ee' : '#fde8e8';
+
+  tbody.innerHTML += `
+    <tr>
+      <td><strong>${lbl}</strong></td>
+      <td class="money" style="color:#156734">$${inc.toLocaleString('en',{minimumFractionDigits:2})}</td>
+      <td class="money" style="color:#3b78e7">$${dataMp[i].toLocaleString('en',{minimumFractionDigits:2})}</td>
+      <td class="money" style="color:#7a44d9">$${dataOp[i].toLocaleString('en',{minimumFractionDigits:2})}</td>
+      <td class="money" style="color:#c9a227">$${dataExpGastu[i].toLocaleString('en',{minimumFractionDigits:2})}</td>
+      <td class="money" style="color:#d94444">$${kus.toLocaleString('en',{minimumFractionDigits:2})}</td>
+      <td class="money" style="color:${profColor}; font-weight:700">
+        ${prf >= 0 ? '▲' : '▼'} $${Math.abs(prf).toLocaleString('en',{minimumFractionDigits:2})}
+      </td>
+      <td>
+        <span style="background:${margemColor}; color:${profColor}; padding:2px 10px; border-radius:20px; font-size:12px; font-weight:600">
+          ${margem}
+        </span>
+      </td>
+    </tr>`;
+});
+</script>
+{% endblock %}

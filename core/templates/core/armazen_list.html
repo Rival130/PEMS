@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block title %}Armazen Sira{% endblock %}
+{% block page_title %}Armazen Sira{% endblock %}
+{% block breadcrumb %}Sistema Copra / Armazen{% endblock %}
+{% block topbar_action %}
+  <a href="{% url 'armazen_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Foun</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+  <div class="table-header">
+    <h5><i class="bi bi-building me-2 text-primary"></i>Lista Armazen ({{ items|length }})</h5>
+    <a href="{% url 'armazen_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Rejista Foun</a>
+  </div>
+  {% if items %}
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Naran Armazen</th><th>Lokal</th><th>Kustu Konstrusaun</th><th>Data Konstrusaun</th><th>Stock Total</th><th>Asaun</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.id }}</td>
+      <td><strong>{{ item.naran_armazen }}</strong></td>
+      <td>{{ item.lokal }}</td>
+      <td class="money">${{ item.kustu_konstrusaun|floatformat:2 }}</td>
+      <td>{{ item.data_konstrusaun }}</td>
+      <td>{{ item.total_stock|floatformat:0 }} kg</td>
+      <td>
+        <a href="{% url 'armazen_edit' item.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+        <a href="{% url 'armazen_delete' item.pk %}" class="btn btn-sm btn-outline-danger ms-1"><i class="bi bi-trash"></i></a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><i class="bi bi-building"></i><p>Seidauk iha armazen rejistadu</p></div>
+  {% endif %}
+</div>
+{% endblock %}

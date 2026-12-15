@@ -1,0 +1,130 @@
+{% extends 'core/base.html' %}
+{% block title %}Dashboard - Sistema Copra{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Sistema Copra / Inisiu{% endblock %}
+
+{% block content %}
+<!-- STAT CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card">
+      <div class="icon icon-green"><i class="bi bi-people-fill"></i></div>
+      <div class="value">{{ total_fornesador }}</div>
+      <div class="label">Fornesador Sira</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card">
+      <div class="icon icon-blue"><i class="bi bi-building-fill"></i></div>
+      <div class="value">{{ total_armazen }}</div>
+      <div class="label">Armazen Sira</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card">
+      <div class="icon icon-gold"><i class="bi bi-send-fill"></i></div>
+      <div class="value">{{ total_exportasaun }}</div>
+      <div class="label">Exportasaun Sira</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card">
+      <div class="icon icon-teal"><i class="bi bi-box2-fill"></i></div>
+      <div class="value">{{ total_container }}</div>
+      <div class="label">Container Sira</div>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCIAL SUMMARY -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="icon icon-green"><i class="bi bi-box-seam-fill"></i></div>
+      <div class="value" style="font-size:20px">${{ total_mp_kustu|floatformat:2 }}</div>
+      <div class="label">Total Kustu Materia Prima</div>
+      <div class="mt-2" style="font-size:12px; color:#7a9984">
+        <i class="bi bi-bag"></i> {{ total_stock|floatformat:0 }} kg iha stock
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="icon icon-red"><i class="bi bi-cash-stack"></i></div>
+      <div class="value" style="font-size:20px">${{ total_op|floatformat:2 }}</div>
+      <div class="label">Total Gastu Operasional</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="icon icon-gold"><i class="bi bi-airplane-fill"></i></div>
+      <div class="value" style="font-size:20px">${{ total_exp|floatformat:2 }}</div>
+      <div class="label">Total Gastu Exportasaun</div>
+    </div>
+  </div>
+</div>
+
+<div class="total-bar mb-4">
+  <div>
+    <div class="label">💰 TOTAL GASTU GERAL (Hotu)</div>
+  </div>
+  <div class="value">${{ total_geral|floatformat:2 }}</div>
+</div>
+
+<!-- RECENT RECORDS -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="table-card">
+      <div class="table-header">
+        <h5><i class="bi bi-box-seam me-2 text-success"></i>Kompra Copra Ikus</h5>
+        <a href="{% url 'materiaprima_list' %}" class="btn btn-sm btn-outline-primary">Haree Hotu</a>
+      </div>
+      {% if recent_kompra %}
+      <table class="table table-hover">
+        <thead><tr>
+          <th>Fornesador</th><th>Kuantidade</th><th>Total</th>
+        </tr></thead>
+        <tbody>
+        {% for k in recent_kompra %}
+        <tr>
+          <td>{{ k.fornesador.naran }}<br><small class="text-muted">{{ k.data_kompra }}</small></td>
+          <td>{{ k.kuantidade }} kg</td>
+          <td class="money">${{ k.total_kustu|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-inbox"></i><p>Seidauk iha kompra</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="table-card">
+      <div class="table-header">
+        <h5><i class="bi bi-send me-2 text-warning"></i>Exportasaun Ikus</h5>
+        <a href="{% url 'exportasaun_list' %}" class="btn btn-sm btn-outline-primary">Haree Hotu</a>
+      </div>
+      {% if recent_export %}
+      <table class="table table-hover">
+        <thead><tr>
+          <th>Destinasaun</th><th>Volume</th><th>Data</th>
+        </tr></thead>
+        <tbody>
+        {% for e in recent_export %}
+        <tr>
+          <td>{{ e.destinasaun }}</td>
+          <td>{{ e.total_volume }} kg</td>
+          <td>{{ e.data_export }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-inbox"></i><p>Seidauk iha exportasaun</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
