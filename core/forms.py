@@ -81,6 +81,41 @@ class GastuExportasaunForm(BaseForm):
         fields = ['lisensa_export', 'kustu_lisensa', 'dokumentos', 'taxa_alfandega', 'inspeksaun_qualidade']
 
 
+class LoginForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        label="Username",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Enter your username',
+            'autocomplete': 'username',
+            'autofocus': True,
+        }),
+        error_messages={
+            'required': 'Please enter your username.',
+        },
+    )
+    password = forms.CharField(
+        label="Password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Enter your password',
+            'autocomplete': 'current-password',
+            'id': 'id_password',
+        }),
+        error_messages={
+            'required': 'Please enter your password.',
+        },
+    )
+
+    def clean_username(self):
+        username = self.cleaned_data.get('username', '').strip()
+        if not username:
+            raise forms.ValidationError('Please enter your username.')
+        return username
+
+
 class RelatorioKustuForm(BaseForm):
     class Meta:
         model = RelatorioKustu

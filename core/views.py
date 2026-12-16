@@ -1,7 +1,12 @@
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, F, FloatField, ExpressionWrapper
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.cache import never_cache
 from .models import (
     Fornesador, Armazen, MateriaPrima, Transportasaun,
     Container, Operasional, Exportasaun, ExportasaunDetail,
@@ -10,11 +15,60 @@ from .models import (
 from .forms import (
     FornesadorForm, ArmazenForm, MateriaPrimaForm, TransportasaunForm,
     ContainerForm, OperasionalForm, ExportasaunForm, ExportasaunDetailForm,
-    GastuExportasaunForm, RelatorioKustuForm
+    GastuExportasaunForm, RelatorioKustuForm, LoginForm
 )
 from decimal import Decimal
 
 
+# ---- AUTHENTICATION ----
+@never_cache
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    next_url = request.POST.get('next') or request.GET.get('next', '')
+
+    if request.method == 'POST':
+        form = LoginForm(request.POST)
+        if form.is_valid():
+            username = form.cleaned_data['username']
+            password = form.cleaned_data['password']
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure(),
+                ):
+                    return redirect(next_url)
+                return redirect('dashboard')
+            form.add_error(None, 'Invalid username or password. Please try again.')
+    else:
+        form = LoginForm()
+
+    return render(request, 'core/login.html', {'form': form, 'next': next_url})
+
+
+@never_cache
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+        messages.success(request, 'You have been logged out successfully.')
+        response = redirect('login')
+        response.delete_cookie(
+            settings.SESSION_COOKIE_NAME,
+            path=settings.SESSION_COOKIE_PATH,
+            domain=settings.SESSION_COOKIE_DOMAIN,
+            samesite=settings.SESSION_COOKIE_SAMESITE,
+        )
+        return response
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return redirect('login')
+
+
+@login_required
 def dashboard(request):
     # Summary stats
     total_fornesador = Fornesador.objects.count()
@@ -61,10 +115,12 @@ def dashboard(request):
 
 
 # ---- FORNESADOR ----
+@login_required
 def fornesador_list(request):
     items = Fornesador.objects.all()
     return render(request, 'core/fornesador_list.html', {'items': items})
 
+@login_required
 def fornesador_create(request):
     form = FornesadorForm(request.POST or None)
     if form.is_valid():
@@ -73,6 +129,7 @@ def fornesador_create(request):
         return redirect('fornesador_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Fornesador Foun', 'cancel_url': 'fornesador_list'})
 
+@login_required
 def fornesador_edit(request, pk):
     obj = get_object_or_404(Fornesador, pk=pk)
     form = FornesadorForm(request.POST or None, instance=obj)
@@ -82,6 +139,7 @@ def fornesador_edit(request, pk):
         return redirect('fornesador_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Fornesador', 'cancel_url': 'fornesador_list'})
 
+@login_required
 def fornesador_delete(request, pk):
     obj = get_object_or_404(Fornesador, pk=pk)
     if request.method == 'POST':
@@ -92,10 +150,12 @@ def fornesador_delete(request, pk):
 
 
 # ---- ARMAZEN ----
+@login_required
 def armazen_list(request):
     items = Armazen.objects.all()
     return render(request, 'core/armazen_list.html', {'items': items})
 
+@login_required
 def armazen_create(request):
     form = ArmazenForm(request.POST or None)
     if form.is_valid():
@@ -104,6 +164,7 @@ def armazen_create(request):
         return redirect('armazen_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Armazen Foun', 'cancel_url': 'armazen_list'})
 
+@login_required
 def armazen_edit(request, pk):
     obj = get_object_or_404(Armazen, pk=pk)
     form = ArmazenForm(request.POST or None, instance=obj)
@@ -113,6 +174,7 @@ def armazen_edit(request, pk):
         return redirect('armazen_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Armazen', 'cancel_url': 'armazen_list'})
 
+@login_required
 def armazen_delete(request, pk):
     obj = get_object_or_404(Armazen, pk=pk)
     if request.method == 'POST':
@@ -123,11 +185,13 @@ def armazen_delete(request, pk):
 
 
 # ---- MATERIA PRIMA ----
+@login_required
 def materiaprima_list(request):
     items = MateriaPrima.objects.select_related('fornesador', 'armazen').all()
     total = sum(m.total_kustu() for m in items)
     return render(request, 'core/materiaprima_list.html', {'items': items, 'total': total})
 
+@login_required
 def materiaprima_create(request):
     form = MateriaPrimaForm(request.POST or None)
     if form.is_valid():
@@ -136,6 +200,7 @@ def materiaprima_create(request):
         return redirect('materiaprima_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Kompra Copra', 'cancel_url': 'materiaprima_list'})
 
+@login_required
 def materiaprima_edit(request, pk):
     obj = get_object_or_404(MateriaPrima, pk=pk)
     form = MateriaPrimaForm(request.POST or None, instance=obj)
@@ -145,6 +210,7 @@ def materiaprima_edit(request, pk):
         return redirect('materiaprima_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Kompra Copra', 'cancel_url': 'materiaprima_list'})
 
+@login_required
 def materiaprima_delete(request, pk):
     obj = get_object_or_404(MateriaPrima, pk=pk)
     if request.method == 'POST':
@@ -155,10 +221,12 @@ def materiaprima_delete(request, pk):
 
 
 # ---- TRANSPORTASAUN ----
+@login_required
 def transportasaun_list(request):
     items = Transportasaun.objects.all()
     return render(request, 'core/transportasaun_list.html', {'items': items})
 
+@login_required
 def transportasaun_create(request):
     form = TransportasaunForm(request.POST or None)
     if form.is_valid():
@@ -167,6 +235,7 @@ def transportasaun_create(request):
         return redirect('transportasaun_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Transportasaun', 'cancel_url': 'transportasaun_list'})
 
+@login_required
 def transportasaun_edit(request, pk):
     obj = get_object_or_404(Transportasaun, pk=pk)
     form = TransportasaunForm(request.POST or None, instance=obj)
@@ -176,6 +245,7 @@ def transportasaun_edit(request, pk):
         return redirect('transportasaun_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Transportasaun', 'cancel_url': 'transportasaun_list'})
 
+@login_required
 def transportasaun_delete(request, pk):
     obj = get_object_or_404(Transportasaun, pk=pk)
     if request.method == 'POST':
@@ -186,10 +256,12 @@ def transportasaun_delete(request, pk):
 
 
 # ---- CONTAINER ----
+@login_required
 def container_list(request):
     items = Container.objects.all()
     return render(request, 'core/container_list.html', {'items': items})
 
+@login_required
 def container_create(request):
     form = ContainerForm(request.POST or None)
     if form.is_valid():
@@ -198,6 +270,7 @@ def container_create(request):
         return redirect('container_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Container', 'cancel_url': 'container_list'})
 
+@login_required
 def container_edit(request, pk):
     obj = get_object_or_404(Container, pk=pk)
     form = ContainerForm(request.POST or None, instance=obj)
@@ -207,6 +280,7 @@ def container_edit(request, pk):
         return redirect('container_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Container', 'cancel_url': 'container_list'})
 
+@login_required
 def container_delete(request, pk):
     obj = get_object_or_404(Container, pk=pk)
     if request.method == 'POST':
@@ -217,11 +291,13 @@ def container_delete(request, pk):
 
 
 # ---- OPERASIONAL ----
+@login_required
 def operasional_list(request):
     items = Operasional.objects.all()
     total = sum(op.total_operasional() for op in items)
     return render(request, 'core/operasional_list.html', {'items': items, 'total': total})
 
+@login_required
 def operasional_create(request):
     form = OperasionalForm(request.POST or None)
     if form.is_valid():
@@ -230,6 +306,7 @@ def operasional_create(request):
         return redirect('operasional_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Gastu Operasional', 'cancel_url': 'operasional_list'})
 
+@login_required
 def operasional_edit(request, pk):
     obj = get_object_or_404(Operasional, pk=pk)
     form = OperasionalForm(request.POST or None, instance=obj)
@@ -239,6 +316,7 @@ def operasional_edit(request, pk):
         return redirect('operasional_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Gastu Operasional', 'cancel_url': 'operasional_list'})
 
+@login_required
 def operasional_delete(request, pk):
     obj = get_object_or_404(Operasional, pk=pk)
     if request.method == 'POST':
@@ -249,10 +327,12 @@ def operasional_delete(request, pk):
 
 
 # ---- EXPORTASAUN ----
+@login_required
 def exportasaun_list(request):
     items = Exportasaun.objects.all()
     return render(request, 'core/exportasaun_list.html', {'items': items})
 
+@login_required
 def exportasaun_detail_view(request, pk):
     obj = get_object_or_404(Exportasaun, pk=pk)
     detalhes = obj.detalhes.select_related('container', 'transportasaun').all()
@@ -262,6 +342,7 @@ def exportasaun_detail_view(request, pk):
         gastu = None
     return render(request, 'core/exportasaun_detail.html', {'obj': obj, 'detalhes': detalhes, 'gastu': gastu})
 
+@login_required
 def exportasaun_create(request):
     form = ExportasaunForm(request.POST or None)
     if form.is_valid():
@@ -270,6 +351,7 @@ def exportasaun_create(request):
         return redirect('exportasaun_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Rejista Exportasaun', 'cancel_url': 'exportasaun_list'})
 
+@login_required
 def exportasaun_edit(request, pk):
     obj = get_object_or_404(Exportasaun, pk=pk)
     form = ExportasaunForm(request.POST or None, instance=obj)
@@ -279,6 +361,7 @@ def exportasaun_edit(request, pk):
         return redirect('exportasaun_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Edita Exportasaun', 'cancel_url': 'exportasaun_list'})
 
+@login_required
 def exportasaun_delete(request, pk):
     obj = get_object_or_404(Exportasaun, pk=pk)
     if request.method == 'POST':
@@ -287,6 +370,7 @@ def exportasaun_delete(request, pk):
         return redirect('exportasaun_list')
     return render(request, 'core/confirm_delete.html', {'obj': obj, 'title': 'Hasai Exportasaun', 'cancel_url': 'exportasaun_list'})
 
+@login_required
 def gastu_exportasaun_create(request, exp_pk):
     exportasaun = get_object_or_404(Exportasaun, pk=exp_pk)
     try:
@@ -302,6 +386,7 @@ def gastu_exportasaun_create(request, exp_pk):
         return redirect('exportasaun_detail', pk=exp_pk)
     return render(request, 'core/form.html', {'form': form, 'title': f'Gastu ba {exportasaun}', 'cancel_url': 'exportasaun_list'})
 
+@login_required
 def exportasaun_detail_add(request, exp_pk):
     exportasaun = get_object_or_404(Exportasaun, pk=exp_pk)
     form = ExportasaunDetailForm(request.POST or None)
@@ -315,10 +400,12 @@ def exportasaun_detail_add(request, exp_pk):
 
 
 # ---- RELATORIO ----
+@login_required
 def relatorio_list(request):
     items = RelatorioKustu.objects.all()
     return render(request, 'core/relatorio_list.html', {'items': items})
 
+@login_required
 def relatorio_create(request):
     form = RelatorioKustuForm(request.POST or None)
     if form.is_valid():
@@ -327,6 +414,7 @@ def relatorio_create(request):
         return redirect('relatorio_list')
     return render(request, 'core/form.html', {'form': form, 'title': 'Kria Relatorio Kustu', 'cancel_url': 'relatorio_list'})
 
+@login_required
 def relatorio_detail_view(request, pk):
     obj = get_object_or_404(RelatorioKustu, pk=pk)
     mp = obj.total_materia_prima()
@@ -337,6 +425,7 @@ def relatorio_detail_view(request, pk):
         'obj': obj, 'mp': mp, 'op': op, 'exp': exp, 'total': total
     })
 
+@login_required
 def relatorio_delete(request, pk):
     obj = get_object_or_404(RelatorioKustu, pk=pk)
     if request.method == 'POST':
@@ -350,6 +439,7 @@ def relatorio_delete(request, pk):
 import json
 from decimal import Decimal
 
+@login_required
 def grafiku(request):
     from django.db.models import Sum, F, FloatField, ExpressionWrapper
     from collections import defaultdict
