@@ -1,5 +1,5 @@
 # SISTEMA GESTÃO PRODUSAUN NO EXPORTASAUN
-
+Production and Export Management System (PEMS) mak sistema web ne'ebé dezenvolve atu jere no monitoriza prosesu produsaun, kontrolu stock, jestaun produtu, no prosesu esportasaun ho efisiénsia, organizadu no integradu iha plataforma ida.
 ## Oinsa Hahu Sistema?
 
 ### 1. Install Dependencias
